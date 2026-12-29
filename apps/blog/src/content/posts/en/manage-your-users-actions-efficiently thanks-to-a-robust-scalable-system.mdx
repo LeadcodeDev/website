@@ -2,7 +2,7 @@
 title: Manage your users' actions efficiently thanks to a robust, scalable system
 description: In this article, we will explore different ways to manage user access and actions within a hypothetical platform designed to offer client/prospect management as well as quote/invoice tracking.
 thumbnail:
-  title: Make users actions as a robust scalable
+  title: Make users' actions robust and scalable
   description: We will explore different ways to manage user access and actions within a hypothetical platform.
   theme: default  # default | gradient | minimal
 date: 2026-03-13
@@ -26,7 +26,7 @@ Our application allows SMEs (small and medium enterprises) to record billing inf
 Considering that in an SME there may be several users needing access to the platform, we want these users to have different permissions. We can identify the following access levels:
 
 - Full admin: for the company owner
-- Semi-restricted access: for HRs
+- Semi-restricted access: for HR
 
 Our business owner should have full access to all the services offered by the platform.
 
@@ -39,7 +39,8 @@ At this stage, we identify two business needs requiring different treatments and
 The previously described constraints illustrate a level of complexity that can grow over time and according to the company’s future needs.
 
 To implement a robust and scalable permission management system, let’s first explore several ways to build a solid solution.
-Hardcode
+
+## Hardcode
 
 This method involves writing the authorization rules directly into the business logic.
 
@@ -233,7 +234,7 @@ fn my_policy_handler(user: &User) -> bool {
 }
 ```
 
-> Looks good, but I still can’t give a permission to one specific user without giving it to everyone with that role !
+> Looks good, but I still can’t give a permission to one specific user without giving it to everyone with that role!
 
 True—and that’s not a mistake. It’s the next improvement 👀
 
@@ -248,7 +249,7 @@ pub struct User {
 }
 ```
 
-Now let’s update `User::has_permission(...)` :
+Now let’s update `User::has_permission(...)`:
 
 ```rs [entities.rs]
 pub enum Permission { ... }
@@ -287,8 +288,8 @@ We can define two notable aspects:
 > If we use a database, do we really need to store our permissions if they’re static?
 
 Simple answer:
-- Yes to display the permissions in a UI
-- No for everything else
+- Yes, to display the permissions in a UI
+- No, for everything else
 
 Storing data has a cost (write, edit, read, serialize).
 
@@ -304,14 +305,14 @@ Total complexity:
 O(R×P)O(R×P)
 ```
 
-Knowing this, we can share permissions statically in code instead of storing them in DB—removing a table and simplifying queries.
+Knowing this, we can share permissions statically in code instead of storing them in the DB—removing a table and simplifying queries.
 
 The new system’s complexity becomes: 
 ```math
 O(R)
 ```
 
-> But where did the role permissions go ?
+> But where did the role permissions go?
 
 Great question 👀 let me introduce: Bitwise
 
@@ -358,7 +359,7 @@ impl Permission {
 }
 ```
 
-Now update `User` and `Role` entities:
+Now update the `User` and `Role` entities:
 ```rs
 pub struct Role { 
   ...

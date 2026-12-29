@@ -11,7 +11,7 @@ status: published
 author: leadcode_dev
 ---
 
-## What is an HMR
+## What is an HMR?
 
 > **HMR** stands for *Hot Module Replacement*. It means replacing units of code in a program that's **already running**, without restarting it, and ideally without losing its in-memory state.
 
@@ -23,7 +23,7 @@ To place the term properly, it helps to separate three gestures we often confuse
 - **Hot restart**: a supervisor automatically relaunches the app with the updated code on every save. The feedback loop is instant, but **state starts from scratch**: `main()` runs again from the top.
 - **Hot reload**: the modified code is injected into the running program. Global variables, open connections, everything is kept. **Only the code changes.**
 
-All three are essential, and good tooling often offers the last two side by side. The whole point of an HMR is to push the cursor as far toward hot reload as possible, while keeping a safety net for when it doesn't apply.
+All three are essential, and good tooling often offers the last two side by side. The whole point of an HMR is to push the slider as far toward hot reload as possible, while keeping a safety net for when it doesn't apply.
 
 ---
 
@@ -167,7 +167,7 @@ flowchart LR
     src --> kill["Old child<br/>isolate killed"]
 ```
 
-Let me be precise about what this implementation achieved, because it's both powerful and imperfect. It delivered a real **hot restarting**, automatic and reliable, without a single manual relaunch. Compile errors were caught and printed cleanly instead of crashing the session, and a `SendPort` / `ReceivePort` channel even let the supervisor and the app exchange messages.
+Let me be precise about what this implementation achieved, because it's both powerful and imperfect. It delivered a real **hot restart**, automatic and reliable, without a single manual relaunch. Compile errors were caught and printed cleanly instead of crashing the session, and a `SendPort` / `ReceivePort` channel even let the supervisor and the app exchange messages.
 
 In other words, it already held **the most important half of the DX**: the immediate restart loop.
 
@@ -431,12 +431,12 @@ Beyond the mechanism, what really counts is what it means for the developer work
 
 The first implementation had already solved the most visible part, the immediate restart loop, with no manual relaunch. The gain specific to the hybrid version plays out elsewhere, on a quieter but often more expensive cost: **getting back to the state you were working in.**
 
-Take a genuinely *stateful* application: a server with open sessions, a worker in the middle of a queue, a multi-step interactive CLI. When state starts from scratch on every save, you have to rebuild it by hand before you can even see the effect of your change, reconnect, re-navigate to the right request, refill the form, rewarm the cache, re-establish the connection. On that kind of application, reaching the state where the bug shows up is often **longer than writing the fix itself.**
+Take a genuinely *stateful* application: a server with open sessions, a worker in the middle of a queue, a multi-step interactive CLI. When state starts from scratch on every save, you have to rebuild it by hand before you can even see the effect of your change: reconnect, re-navigate to the right request, refill the form, rewarm the cache, re-establish the connection. On that kind of application, reaching the state where the bug shows up is often **longer than writing the fix itself.**
 
 That's exactly the cost hot reload removes. State stays in place; we iterate on the fix without repaying the setup on every try. The benefit isn't so much "it's faster", the first version already was, but rather "I no longer lose my train of thought".
 
 :::callout{variant="info"}
-The real gain is no longer just the second saved per save on each iteration, but the unbroken flow.
+The real gain is no longer just the second saved per save, but the unbroken flow.
 No break in focus, no mental re-setup, no more "where was I again?". Over a day of several hundred saves, those avoided micro-interruptions weigh far more than compile time.
 :::
 

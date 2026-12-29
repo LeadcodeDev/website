@@ -29,8 +29,8 @@ Le terme a été introduit par [Alistair Cockburn](https://en.wikipedia.org/wiki
 
 On distingue deux familles de connexions :
 
-- Les **ports entrant** sont les points par lesquels le monde extérieur *pilote* l'application : une API REST, une commande CLI, un consommateur de messages. Leurs adapters *appellent* le domaine.
-- Les **ports sortant** sont les besoins que le domaine exprime vers l'extérieur : persister un utilisateur, envoyer un e-mail, publier un événement. Le domaine *définit l'interface* et l'extérieur la *satisfait*.
+- Les **ports entrants** sont les points par lesquels le monde extérieur *pilote* l'application : une API REST, une commande CLI, un consommateur de messages. Leurs adapters *appellent* le domaine.
+- Les **ports sortants** sont les besoins que le domaine exprime vers l'extérieur : persister un utilisateur, envoyer un e-mail, publier un événement. Le domaine *définit l'interface* et l'extérieur la *satisfait*.
 
 La distinction compte parce qu'elle détermine **le sens des dépendances**. Un adapter entrant dépend du domaine. Un adapter sortant en dépend aussi, puisqu'il *implémente* une interface que le domaine possède. Dans les deux cas, la flèche pointe vers l'intérieur. C'est la *Dependency Rule* : le domaine ne connaît rien de ce qui l'entoure.
 
@@ -98,15 +98,15 @@ Chaque ligne a *une* raison de changer. C'est ce découpage qui rend chaque couc
 
 ## Le framework n'est qu'un détail de présentation
 
-L'une des erreurs les plus fréquentes, et les plus coûteuses à rattraper, consiste à traiter le framework web comme le centre nevralgique de l'application. 
+L'une des erreurs les plus fréquentes, et les plus coûteuses à rattraper, consiste à traiter le framework web comme le centre névralgique de l'application. 
 
-Prenons par exemple le cas de Axum, une excellente librairie HTTP, performant, ergonomique et intégré à la perfection à Tokio. Mais au sein d'une architecture hexagonale, il n'occupe qu'**un seul côté de l'hexagone** et n'est en réalité qu'un simple adapter d'entrée. Son rôle se limite à :
+Prenons par exemple le cas d'Axum, une excellente librairie HTTP, performante, ergonomique et intégrée à la perfection à Tokio. Mais au sein d'une architecture hexagonale, il n'occupe qu'**un seul côté de l'hexagone** et n'est en réalité qu'un simple adapter d'entrée. Son rôle se limite à :
 
 - le **routing** : associer une requête entrante à une méthode et un chemin HTTP à une fonction
 - les **middlewares / extractors** : authentification, journalisation, *rate limiting*, désérialisation du corps de requête
 - la **traduction** : transformer une requête HTTP en appel d'un service du domaine, puis un résultat de service en réponse HTTP
 
-Tout ça reste *remplaçable*. Si demain on veut exposer la même logique sous le protocole gRPC via la librairie `tonic`, ou en consommer une partie via un invité de commande CLI, le domaine ne doit en aucun cas être modifié ne serait-ce que d'une seule ligne. 
+Tout ça reste *remplaçable*. Si demain on veut exposer la même logique sous le protocole gRPC via la librairie `tonic`, ou en consommer une partie via une invite de commande CLI, le domaine ne doit en aucun cas être modifié ne serait-ce que d'une seule ligne. 
 
 Un bon test de validité est de se poser la question suivante : **peut-on retirer l'outil X ou Y sans toucher au métier ?** Si la réponse est non, le couplage est trop profond et présent là où il ne devrait pas.
 
@@ -138,11 +138,11 @@ Suivons le trajet complet d'une inscription utilisateur :
     En cas d'erreur, une réponse d'erreur est renvoyée au consommateur HTTP avec le code de statut approprié et le message d'erreur.
   :::
   :::step{title="Utilisation des services"}
-    Un service issue de la couche `domain` est utilisé pour exécuter une chaine d'instruction dépendant des règles métier de celui-ci.
-    Il n'a aucune connaissance du contexte, ni quel protocole de communication a été utilisé.
+    Un service issu de la couche `domain` est utilisé pour exécuter une chaine d'instructions dépendant des règles métier de celui-ci.
+    Il n'a aucune connaissance du contexte, ni de quel protocole de communication a été utilisé.
   :::
   :::step{title="Actions sur une base de données"}
-    Le service utilise un repository pour sauvegarder l'utilisateur dans la base de données, cependant il ne connaît pas le détail d'implémentation de la base de données utilisée; il n'a connaissance que des méthodes exposées publiquement par le contrat que doivent respecter chaque repository.
+    Le service utilise un repository pour sauvegarder l'utilisateur dans la base de données, cependant il ne connaît pas le détail d'implémentation de la base de données utilisée; il n'a connaissance que des méthodes exposées publiquement par le contrat que doit respecter chaque repository.
   :::
   :::step{title="Adapter PostgreSQL"}
     L'adapter PostgreSQL est une implémentation concrète du port (trait) `UserRepository` défini dans la couche `domain`. Il utilise la bibliothèque `sqlx` pour exécuter des requêtes SQL sur une base de données PostgreSQL.
@@ -362,7 +362,7 @@ pub struct UserService {
 
 Le constat est assez net : le bloc d'**implémentation est rigoureusement identique** dans les deux cas (`async fn save`). Toute la verbosité supplémentaire apportée par l'aspect explicite de la déclaration se concentre à deux endroits : la **déclaration du port** (le `-> impl Future<...> + Send` au lieu d'`async fn`) et la **propagation du paramètre générique** jusqu'au `State` d'Axum. En échange, on supprime une allocation heap par appel et l'empreinte mémoire devient entièrement déterministe. Quelques caractères de typage en plus, concentrés et neutralisables par un alias, contre une garantie de performance sur *tout* le chemin chaud : pour un cœur métier appelé des milliers de fois par seconde, l'arbitrage est plutôt favorable.
 
-La contrepartie, un trait écrit ainsi **n'est pas *dyn-compatible***. On renonce donc à `Arc<dyn UserRepository>` au profit du **dispatch statique par génériques**. 
+La contrepartie : un trait écrit ainsi **n'est pas *dyn-compatible***. On renonce donc à `Arc<dyn UserRepository>` au profit du **dispatch statique par génériques**. 
 
 C'est le prix à payer pour la prédictibilité : zéro allocation cachée, contre un peu de verbosité de typage qu'un alias suffit à absorber.
 
@@ -379,7 +379,7 @@ Pour un cœur métier qu'on veut prévisible et sans allocation cachée, le **di
 
 ## Le service du domaine : orchestration
 
-C'est la couche qui répond à la question : *« quelle opération métier résoud mon application ?* ». Plutôt qu'une couche « use case » séparée (un objet par cas d'usage, comme le préconise la *Clean Architecture*), je retiens ici une approche plus directe, moins verbeuse et tout aussi compatible avec une approche hexagonale : **un service vit dans le domaine métier, à côté des entités et des ports  que le handler appelra directement.** C'est l'approche dite *service layer*, qu'on utilise pour offire un point d'entrée commun à la couche de présentation.
+C'est la couche qui répond à la question : *« quelle opération métier résout mon application ?* ». Plutôt qu'une couche « use case » séparée (un objet par cas d'usage, comme le préconise la *Clean Architecture*), je retiens ici une approche plus directe, moins verbeuse et tout aussi compatible avec une approche hexagonale : **un service vit dans le domaine métier, à côté des entités et des ports que le handler appellera directement.** C'est l'approche dite *service layer*, qu'on utilise pour offrir un point d'entrée commun à la couche de présentation.
 
 Le service *orchestre* : il enchaîne des appels, gère la cohérence transactionnelle, mais délègue. Les **invariants purs** (validité d'un e-mail, politique de mot de passe) restent dans les entités et les value objects ; la **persistance** part vers les ports. Le service ne contient donc aucun détail technique ni aucune règle auto-suffisante, il se contente de *coordonner*.
 
@@ -574,16 +574,16 @@ fn map_sqlx_error(e: sqlx::Error) -> RepositoryError {
 ```
 :::
 
-Deux bonnes pratiques apparaissent ici. D'abord, le `UserRow` est **distinct** de l'entité `User` .
+Deux bonnes pratiques apparaissent ici. D'abord, le `UserRow` est **distinct** de l'entité `User`.
 
-En effet, le modèle provenant de la base de données et le modèle issue du domaine ont le droit de diverger car la représentation d'une donnée au sein d'une base de données n'est pas nécessairement la même que celle utilisée dans le domaine métier de votre application. Ensuite, `map_sqlx_error` joue le rôle de **frontière étanche** : aucune `sqlx::Error` ne franchit cette ligne. Le domaine ne saura jamais qu'il existe un `sqlx`.
+En effet, le modèle provenant de la base de données et le modèle issu du domaine ont le droit de diverger car la représentation d'une donnée au sein d'une base de données n'est pas nécessairement la même que celle utilisée dans le domaine métier de votre application. Ensuite, `map_sqlx_error` joue le rôle de **frontière étanche** : aucune `sqlx::Error` ne franchit cette ligne. Le domaine ne saura jamais qu'il existe un `sqlx`.
 
 ---
 
 ## L'adapter entrant, la couche de présentation avec Axum
 
-On arrive enfin à la couche de présentation. jusqu'à présent, nous n'avons pas encore abordé l'usage d'un quelconque framework ou librairie HTTP pour notre projet.
-Il est maintenant temps de rendre En effet, l'ensemble du projet ne nécéssitait aucune dépendence le handler fait trois choses, et trois seulement : désérialiser un DTO, appeler le service du domaine, traduire le résultat en réponse HTTP.
+On arrive enfin à la couche de présentation. Jusqu'à présent, nous n'avons pas encore abordé l'usage d'un quelconque framework ou librairie HTTP pour notre projet.
+Il est maintenant temps de rendre En effet, l'ensemble du projet ne nécessitait aucune dépendance. Le handler fait trois choses, et trois seulement : désérialiser un DTO, appeler le service du domaine, traduire le résultat en réponse HTTP.
 
 ```rs
 use axum::{extract::State, http::StatusCode, response::IntoResponse, Json};
@@ -750,7 +750,7 @@ On peut aussi générer ces doubles avec `mockall` plutôt qu'à la main. Peu im
 
 ### Tester les value objects et entités
 
-Le domaine pur se teste avec de simples tests unitaires synchrones : `EmailAddress::parse("invalide")` doit échouer, la politique de mot de passe doit refuser un mot trop court, etc. Pas d'`async`, pas de `tokio`.
+Le domaine pur se teste avec de simples tests unitaires synchrones : `EmailAddress::parse("invalide")` doit échouer, la politique de mot de passe doit refuser un mot de passe trop court, etc. Pas d'`async`, pas de `tokio`.
 
 ### Tester l'adapter PostgreSQL
 
