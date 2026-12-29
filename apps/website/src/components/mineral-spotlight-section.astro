@@ -1,0 +1,75 @@
+---
+const proofs = [
+  { n: '01', titleKey: 'mineral.proof1.title', descKey: 'mineral.proof1.description', title: 'Modular providers', description: 'Each feature lives in its own provider, which registers its commands, events and components.' },
+  { n: '02', titleKey: 'mineral.proof2.title', descKey: 'mineral.proof2.description', title: 'Automatic routing', description: 'Interactions reach their handler on their own: no manual dispatch to write.' },
+  { n: '03', titleKey: 'mineral.proof3.title', descKey: 'mineral.proof3.description', title: 'Testable offline', description: 'Run your real handlers in tests, without connecting to Discord.' },
+  { n: '04', titleKey: 'mineral.proof4.title', descKey: 'mineral.proof4.description', title: 'Cache of your choice', description: 'Keep the cache in memory or move it to Redis.' },
+]
+---
+
+<section id="mineral" class="sw-sec mineral">
+  <div class="sw-frame">
+    <div class="grid lg:grid-cols-2">
+      <div class="order-2 grid gap-px border-t border-border bg-border sm:grid-cols-2 lg:order-1 lg:border-r lg:border-t-0" data-reveal="fade-up">
+        {proofs.map((p) => (
+          <div class="sw-hover bg-background sw-cell">
+            <p class="sw-label text-primary">{p.n}</p>
+            <h3 class="mt-3 text-2xl font-bold tracking-tight" data-t={p.titleKey}>{p.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted-foreground" data-t={p.descKey}>{p.description}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="sw-cell relative isolate order-1 flex flex-col justify-between gap-12 overflow-hidden bg-[#0474a7] text-white sm:p-10 lg:order-2" data-reveal="fade-up" data-reveal-delay="80">
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute -bottom-28 -right-24 -z-10 h-[580px] w-[537px] bg-white opacity-[0.1]"
+          style="-webkit-mask: url(/mineral-logo.svg) center / contain no-repeat; mask: url(/mineral-logo.svg) center / contain no-repeat;"
+        ></div>
+        <p class="sw-label"><span data-t="mineral.label">Open-source framework</span></p>
+        <div>
+          <h2
+            class="font-bold leading-[0.85] tracking-[-0.06em]"
+            style="font-size: clamp(2.75rem, 8vw, 5rem);"
+            data-t="mineral.title"
+          >Mineral</h2>
+          <p class="mt-5 max-w-md text-xl font-medium leading-snug" data-t="mineral.subtitle">
+            Discord bot framework, built in Dart
+          </p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a
+              href="https://mineral-dart.dev"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 bg-white px-5 py-3 text-sm font-semibold text-[#0474a7] transition-opacity hover:opacity-85"
+            >
+              <span data-t="mineral.cta.website">Visit mineral-dart.dev</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <a
+              href="https://github.com/mineral-dart/mineral"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 border border-white px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-[#0474a7]"
+            >
+              <span data-t="mineral.cta.github">View on GitHub</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .mineral {
+    --color-primary: #0474a7;
+    --color-primary-foreground: #ffffff;
+    --sw-tint: color-mix(in oklch, #0474a7 7%, var(--color-background));
+  }
+  :global(html.dark) .mineral {
+    --color-primary: #5ed8f0;
+    --color-primary-foreground: #031821;
+    --sw-tint: color-mix(in oklch, #5ed8f0 8%, var(--color-background));
+  }
+</style>
