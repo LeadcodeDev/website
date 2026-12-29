@@ -1,8 +1,8 @@
 ---
-title: Le trait qui défini le coeur de rendu de nos components
+title: Le trait qui définit le cœur de rendu de nos components
 description: Deuxième volet de la série Reforge, un framework UI réactif sans VDOM en Rust. Nous partons du trait de rendu le plus naïf possible et nous le faisons évoluer, un problème à la fois, jusqu'à une signature qui retourne impl IntoComponent au lieu d'un Primitive.
 thumbnail:
-  title: Le trait qui défini le coeur de rendu de nos components
+  title: Le trait qui définit le cœur de rendu de nos components
   description: Comment la signature du trait Render se construit étape par étape, pourquoi retourner un Primitive était une fuite d'abstraction, et ce que coûte le passage à un type de retour opaque.
   theme: default
 date: 2026-09-05
@@ -11,13 +11,13 @@ status: draft
 author: leadcode_dev
 ---
 
-Le premier article a posé les trois couches primordiales d'un framework UI réactif : la mémoire et le contexte, l'arbre de descripteurs, le backend. Nous allons dès à présent introduire les premières lignes de notre propre framework que nous appelerons `Reforge`.
+Le premier article a posé les trois couches primordiales d'un framework UI réactif : la mémoire et le contexte, l'arbre de descripteurs, le backend. Nous allons dès à présent introduire les premières lignes de notre propre framework que nous appellerons `Reforge`.
 
-Cette étape est l'une des plus structurante car elle introduit directement la DX du framework : **la signature de la méthode qu'un développeur écrit quand il écrit un composant.**
+Cette étape est l'une des plus structurantes car elle introduit directement la DX du framework : **la signature de la méthode qu'un développeur écrit quand il écrit un composant.**
 
-Afin d'obtenir la signature la plus propre et agréable à écrire pour nos utilisteurs, nous allons partir de la version la plus naïve qui puisse fonctionner ensuite nous nous en servons, nous constatons ce qui coince, puis nous corrigeons. Ces quatre étapes sont chacune motivée par un problème que la précédente a introduite.
+Afin d'obtenir la signature la plus propre et agréable à écrire pour nos utilisateurs, nous allons partir de la version la plus naïve qui puisse fonctionner, ensuite nous nous en servons, nous constatons ce qui coince, puis nous corrigeons. Ces quatre étapes sont chacune motivée par un problème que la précédente a introduite.
 
-En finalité de cet étape de conception, la signature ressemblera à celle-ci
+En finalité de cette étape de conception, la signature ressemblera à celle-ci :
 
 ```rust [renderer.rs]
 pub trait Render {
@@ -29,8 +29,8 @@ pub trait Render {
 
 ## Retourner directement le descripteur de chaque composant
 
-Dans le premier article, nous avons conclus qu'un composant décrivait une UI.
-Cette description, dans notre architecture s'appelle une `Primitive`, elle représente une donnée inerte, sans comportement, que le futur backend sera en capacité de consommer.
+Dans le premier article, nous avons conclu qu'un composant décrivait une UI.
+Cette description, dans notre architecture, s'appelle une `Primitive`, elle représente une donnée inerte, sans comportement, que le futur backend sera en capacité de consommer.
 
 ```rust
 /// Le descripteur bas niveau produit par une passe de rendu.
@@ -78,10 +78,10 @@ impl Render for StatusBar {
 
 Comptons ce qu'il a fallu savoir pour écrire ce composant.
 
-1. `Primitive` est un enum et lequel de ses variants représente une boîte
-2. Cette boîte s'appelle `ElementNode`, qu'elle a trois champs, et lesquels
-3. Les enfants vivent dans un `Vec`
-4. Le style ne peut pas être omis et qu'il existe une constante pour le neutre.
+1. Que `Primitive` est un enum et lequel de ses variants représente une boîte
+2. Que cette boîte s'appelle `ElementNode`, qu'elle a trois champs, et lesquels
+3. Que les enfants vivent dans un `Vec`
+4. Que le style ne peut pas être omis et qu'il existe une constante pour le neutre.
 
 Cela fait cinq détails d'implémentation du moteur exposés dans le tout premier composant venu.
 
@@ -89,7 +89,7 @@ La conséquence pratique est brutale. Ajouter un champ à `ElementNode`, ne sera
 
 La couche censée être une frontière est devenue un formulaire à remplir, et un formulaire dont le moteur ne peut plus changer la mise en page.
 
-Et ce n'est pas seulement une question de maintenance. Écrire une interface de cette façon est pénible due aux deux niveaux d'imbrication pour une barre à deux enfants, un `vec!` pour ce qui devrait être une suite d'appels, et pas la moindre place pour poser un style sans construire un `Style` complet à la main.
+Et ce n'est pas seulement une question de maintenance. Écrire une interface de cette façon est pénible à cause des deux niveaux d'imbrication pour une barre à deux enfants, un `vec!` pour ce qui devrait être une suite d'appels, et pas la moindre place pour poser un style sans construire un `Style` complet à la main.
 
 Retenons le premier symptôme : **le composant en sait trop sur ce qu'il produit.**
 
@@ -134,7 +134,7 @@ Cette étape apporte un véritable gain, cependant elle ne corrige pas le premie
 
 ## Écrire la vue avec des builders
 
-On ne va pas se mentir, Rédiger nous-même les `ElementNode` littéral est indigeste et extrêmement fatiguant à la longue. Nous introduisons donc un élément qui se construit par chaînage, `Div`, avec sa fonction libre en suivant un pattern builder
+On ne va pas se mentir, rédiger nous-mêmes les `ElementNode` littéraux est indigeste et extrêmement fatigant à la longue. Nous introduisons donc un élément qui se construit par chaînage, `Div`, avec sa fonction libre en suivant un pattern builder :
 
 ```rust
 let view = div()
@@ -145,7 +145,7 @@ let view = div()
     .child("online");
 ```
 
-Il est important de noter que le composant `Div` n'est pas une `Primitive` mais un builder qui stocke ses enfants sans les évaluer. La conversion vers le descripteur se fait au moment du rendu. `Div` implémente donc `Render`, et notre composant devient celui-ci
+Il est important de noter que le composant `Div` n'est pas une `Primitive` mais un builder qui stocke ses enfants sans les évaluer. La conversion vers le descripteur se fait au moment du rendu. `Div` implémente donc `Render`, et notre composant devient celui-ci :
 
 ```rust [status_bar.rs]
 impl Render for StatusBar {
@@ -163,7 +163,7 @@ impl Render for StatusBar {
 
 Stop, arrêtez-vous ici et respirez, observez et admirez cette dernière ligne. `.render(cx)`.
 
-Elle est présente dans chaque composant du framework, sans aucune exception sans rien apporter d'utile. Le développeur a décrit sa vue, puis il doit expliquer au moteur comment la transformer en la chose que le moteur voulait de toute façon. C'est un procédé qui se trouve-être non pertinent, il faut donc que nous trouvions le moyen d'écrire un composant `Div` sans appeler explicitement la méthode `.render(cx)` qui se trouve-être une erreur de type, donc le compilateur nous fusille du regard et nous rattrape sur une faute que la signature nous a forcés à commettre.
+Elle est présente dans chaque composant du framework, sans aucune exception, sans rien apporter d'utile. Le développeur a décrit sa vue, puis il doit expliquer au moteur comment la transformer en la chose que le moteur voulait de toute façon. C'est un procédé qui se trouve être non pertinent, il faut donc que nous trouvions le moyen d'écrire un composant `Div` sans appeler explicitement la méthode `.render(cx)` qui se trouve être une erreur de type, donc le compilateur nous fusille du regard et nous rattrape sur une faute que la signature nous a forcés à commettre.
 
 Pire, la composition en souffre. Imbriquer un composant dans un autre demande la même incantation :
 
@@ -183,7 +183,7 @@ impl Render for Page {
 }
 ```
 
-Le problème devient véritablement visible lorsque nous avons le besoin d'associer plusieurs composants les uns dans les autres. Un composant `Primitive` est le *résultat* du moteur, aucunement un matériau de construction. Passer d'une `Primitive` à `.child()` reviendrait à recoller un morceau déjà traité dans une fonction gérant lui-même la transformation, et cela nous obligerait à considérer une `Primitive` comme étant lui-même un `Render` et ainsi d'autoriser les composants à fabriquer des descripteurs à la main. Nous serions revenus à la première tentative par la petite porte.
+Le problème devient véritablement visible lorsque nous avons le besoin d'associer plusieurs composants les uns dans les autres. Un composant `Primitive` est le *résultat* du moteur, aucunement un matériau de construction. Passer une `Primitive` à `.child()` reviendrait à recoller un morceau déjà traité dans une fonction gérant elle-même la transformation, et cela nous obligerait à considérer une `Primitive` comme étant elle-même un `Render` et ainsi d'autoriser les composants à fabriquer des descripteurs à la main. Nous serions revenus à la première tentative par la petite porte.
 
 Le véritable diagnostic est celui qui déclenche l'étape suivante : **le type de retour est faux.** Un composant ne veut pas produire un descripteur. Il veut produire *quelque chose qui sait devenir un nœud*, et laisser le moteur décider quand et comment.
 
@@ -242,7 +242,7 @@ pub trait Render {
 }
 ```
 
-En instaurant le trait `IntoComponent` le composant redevient une description, et rien d'autre :
+En instaurant le trait `IntoComponent`, le composant redevient une description, et rien d'autre :
 
 ```rust
 impl Render for StatusBar {
@@ -259,7 +259,7 @@ impl Render for StatusBar {
 
 Le `.render(cx)` anciennement présent en dernière position est maintenant porté disparu. Le terme de `Primitive` également, il n'apparaît plus une seule fois dans le code que le développeur écrit. La frontière annoncée dans le premier article est enfin réelle, et pas seulement documentée.
 
-La composition redevient triviale, parce que le composant enfant est un matériau et non un résultat
+La composition redevient triviale, parce que le composant enfant est un matériau et non un résultat :
 
 ```rust
 impl Render for Page {
@@ -272,7 +272,7 @@ impl Render for Page {
 }
 ```
 
-C'est `.child()` qui accepte désormais tout composant implémentant le trait `IntoComponent`, et c'est le moteur qui en descendant dans l'arbre, appelle `into_component`, alloue une identité et déclenche le rendu. Le développeur n'orchestre plus rien.
+C'est `.child()` qui accepte désormais tout composant implémentant le trait `IntoComponent`, et c'est le moteur qui, en descendant dans l'arbre, appelle `into_component`, alloue une identité et déclenche le rendu. Le développeur n'orchestre plus rien.
 
 Le trajet complet d'une valeur, de ce qui est écrit à ce qui est peint :
 
@@ -301,11 +301,11 @@ flowchart TD
 
 ## Ce que ce type de retour opaque coûte
 
-Il serait malhonnête de s'arrêter sur cette victoire. En effet `impl Trait` en position de retour dans un trait et stabilisé dans Rust 1.75, a une conséquence directe : **le trait cesse d'être compatible avec `dyn`** et `Box<dyn Render>` ne compile plus, parce que le compilateur ne connaît pas la taille du type retourné derrière la vtable.
+Il serait malhonnête de s'arrêter sur cette victoire. En effet `impl Trait` en position de retour dans un trait, stabilisé dans Rust 1.75, a une conséquence directe : **le trait cesse d'être compatible avec `dyn`** et `Box<dyn Render>` ne compile plus, parce que le compilateur ne connaît pas la taille du type retourné derrière la vtable.
 
-Or nous avons besoin d'effectuer un effacement de type. Un conteneur est hétérogène par nature alors qu'un composant `Div` peut possèder un libellé, un autre `Div` et un composant métier dans la même liste d'enfants, et aucun type unique ne décrit ces différences.
+Or nous avons besoin d'effectuer un effacement de type. Un conteneur est hétérogène par nature alors qu'un composant `Div` peut posséder un libellé, un autre `Div` et un composant métier dans la même liste d'enfants, et aucun type unique ne décrit ces différences.
 
-La sortie est de restaurer l'effacement à un seul endroit, dans un trait miroir que le moteur utilise et que le développeur ne voit jamais
+La sortie est de restaurer l'effacement à un seul endroit, dans un trait miroir que le moteur utilise et que le développeur ne voit jamais :
 
 ```rust
 /// Version effaçable de [`Render`], utilisée par les listes d'enfants.
@@ -343,6 +343,6 @@ Nous avons une signature, obtenue en quatre corrections plutôt qu'en une révé
 
 Un seul trait à implémenter, aucune macro, et un composant qui ne nomme plus jamais les structures internes du moteur.
 
-Le `Context` distribue des identités, mais il ne se souvient de rien pour le moment et passe à l'autre, aucun composant ne peut réagir à quoi que ce soit.
+Le `Context` distribue des identités, mais il ne se souvient de rien pour le moment et, d'une passe à l'autre, aucun composant ne peut réagir à quoi que ce soit.
 
 Le prochain article branche la mémoire sur ces identités : les signaux, le suivi automatique des lectures pendant une passe, et la file des composants à réexécuter. C'est le moment où `ComponentId` cesse d'être un compteur pour devenir une adresse.

@@ -13,9 +13,9 @@ author: leadcode_dev
 
 ## Introduction
 
-Environment management is an extremely sensitive but almost systematic issue.
+Environment management is an extremely sensitive but almost universal issue.
 
-Whether you are working on a web, mobile or backend application, environment variables allow you to configure your application according to the environment in which it is being run (**development**, **production**, etc...).
+Whether you are working on a web, mobile or backend application, environment variables allow you to configure your application according to the environment in which it is being run (**development**, **production**, etc.).
 
 However, managing these variables can quickly become complex, especially when you need to validate their format, type or even presence.
 
@@ -27,13 +27,13 @@ However, managing these variables can quickly become complex, especially when yo
 A single method lets you access your environment variables, so you don't have to deal with multiple getters to retrieve your variables.
 
 2. **Environment variable validation**
-Define validation schemes for your environment variables. You can specify the expected data type (`string`, `number`, `boolean`, etc..), as well as additional rules (for example, checking whether a number is an integer or a double).
+Define validation schemas for your environment variables. You can specify the expected data type (`string`, `number`, `boolean`, etc.), as well as additional rules (for example, checking whether a number is an integer or a double).
 
 3. **Error management**
 The package includes a robust error reporting system. If an environment variable does not comply with the defined rules, the package generates detailed errors, making debugging easier.
 
 4. **Flexibility**
-Designed to be extensible, you can add custom rules to meet specific needs, such as value transformation or enumeration validation.
+Designed to be extensible, it lets you add custom rules to meet specific needs, such as value transformation or enumeration validation.
 
 5. **Support for `.env` files**
 The package supports `.env` files, allowing you to load environment variables from local configuration files. It also manages the priority of environment-specific files (`.env`, `.env.production`...).
@@ -42,7 +42,7 @@ The package supports `.env` files, allowing you to load environment variables fr
 
 ## Environment management in Dart
 
-Following the example of the Javascript environment, the package introduces an environment variable named `DART_ENV` which will have the same role as `NODE_ENV` present in Node applications.
+Following the example of the JavaScript environment, the package introduces an environment variable named `DART_ENV` which will have the same role as `NODE_ENV` present in Node applications.
 
 This environment variable can be supplied using your application's startup command.
 
@@ -59,7 +59,7 @@ void main() {
 }
 ```
 
-When you want to use a variable from the environment, you will have to pass them via command parameters. 
+When you want to use variables from the environment, you will have to pass them via command parameters. 
 
 It is your responsibility to **type** your variables correctly when retrieving them, by changing the primitive used to access your variable.
 
@@ -73,13 +73,13 @@ An exception is thrown if the primitive type doesn't match the environment varia
 
 If an environment variable is not set, it defaults to the null value.
 
-More details on [official documentation](https://dart.dev/libraries/core/environment-declarations).
+More details in the [official documentation](https://dart.dev/libraries/core/environment-declarations).
 
 ---
 
 ## User friendly
 
-While the environment variable has not been retrieved yet by the primitive function call (`fromEnvironment`), there is no validation of the types, nor if the environment variable exists.
+While the environment variable has not been retrieved yet by the primitive function call (`fromEnvironment`), there is no validation of the types, nor of whether the environment variable exists.
 
 The `env_guard` package solves this problem by providing a builder that allows you to contractually declare your environment variables, ensuring that they are present (or not) but also ensuring their type.
 
@@ -91,7 +91,7 @@ PORT=3333
 DEBUG=true
 ```
 
-To validate our environment, we'll use the `define()` method, which performs two actions :
+To validate our environment, we'll use the `define()` method, which performs two actions:
 ::::step-group
   :::step{title="Load and parse the environment variables"}
     ```dart [main.dart]
@@ -107,7 +107,7 @@ To validate our environment, we'll use the `define()` method, which performs two
     ```
   :::
 
-  :::step{title="Validate it and persists the types"}
+  :::step{title="Validate it and persist the types"}
     ```dart [main.dart]
     final port = env.get('PORT');
     print(port); // int cast from defined schema
@@ -119,9 +119,9 @@ In the background, the first step is to load the environment variables from the 
 
 As explained above, the package introduces a new `DART_ENV` variable which will tell us the environment in which our application will be running.
 
-For example, when our environment is production, the package will automatically look at your project to find the `.env.production` file. If this does not exist, the `.env` file will be used instead.  
+For example, when our environment is production, the package will automatically look in your project to find the `.env.production` file. If this does not exist, the `.env` file will be used instead.  
 
-> If the `DART_ENV` variable is not defined, it will be assumed as the `development` value.
+> If the `DART_ENV` variable is not defined, it will be assumed to be `development`.
 
 Secondly, we will validate our previously extracted data using our validation schemas in order to obtain an error in the event of non-compliance.
 
@@ -132,9 +132,9 @@ final host = env.get('HOST');
 print(host); // 127.0.0.1
 ```
 
-### Existence security
+### Existence safety
 
-In our previous example, we declared a string as a key in our validation scheme and then used another string to retrieve our value from our environment using the `env.get(key)` method.
+In our previous example, we declared a string as a key in our validation schema and then used another string to retrieve our value from our environment using the `env.get(key)` method.
 
 To make the existence of our environment keys contractual, the package provides an abstract class called `DefineEnvironment` which you can implement in one of your classes.
 
@@ -172,7 +172,7 @@ void main() {
 }
 ```
 
-It is important to note that the result of the `get` method is an `dynamic` type, however this type is persisted during the validation of your environment variables, so its type is defined before accessing it.
+It is important to note that the result of the `get` method is a `dynamic` type; however, this type is persisted during the validation of your environment variables, so its type is defined before accessing it.
 
 So when you perform a `get` passing the `PORT` key, the return type will already be `integer` thanks to the prior validation process.
 
@@ -184,7 +184,7 @@ print(port.runtimeType); // integer
 ---
 
 ## Error handling
-When your application starts and your environment does not meet the defined requirements by the validator, an `EnvGuardException` is thrown on the following format.
+When your application starts and your environment does not meet the requirements defined by the validator, an `EnvGuardException` is thrown in the following format.
 
 ```dotenv [.env]
 HOST=127.0.0.1
@@ -229,5 +229,5 @@ Since the value of our `LOG_LEVEL` key is not included in our enumerable, an err
 ```
 
 :::callout
-This package (https://pub.dev/packages/env_guard) is available on the Dart Pub registry
+This package (https://pub.dev/packages/env_guard) is available on the Dart Pub registry.
 :::

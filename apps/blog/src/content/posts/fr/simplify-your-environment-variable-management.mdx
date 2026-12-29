@@ -15,7 +15,7 @@ author: leadcode_dev
 
 La gestion de l'environnement est un problème extrêmement sensible mais presque systématique.
 
-Que vous travailliez sur une application web, mobile ou backend, les variables d'environnement vous permettent de configurer votre application en fonction de l'environnement dans lequel elle s'exécute (**développement**, **production**, etc...).
+Que vous travailliez sur une application web, mobile ou backend, les variables d'environnement vous permettent de configurer votre application en fonction de l'environnement dans lequel elle s'exécute (**développement**, **production**, etc.).
 
 Cependant, la gestion de ces variables peut rapidement devenir complexe, surtout lorsque vous devez valider leur format, leur type ou même leur présence.
 
@@ -27,7 +27,7 @@ Cependant, la gestion de ces variables peut rapidement devenir complexe, surtout
 Une seule méthode vous permet d'accéder à vos variables d'environnement, vous évitant ainsi de gérer plusieurs getters pour récupérer vos variables.
 
 2. **Validation des variables d'environnement**
-Définissez des schémas de validation pour vos variables d'environnement. Vous pouvez spécifier le type de données attendu (`string`, `number`, `boolean`, etc..), ainsi que des règles supplémentaires (par exemple, vérifier si un nombre est un entier ou un double).
+Définissez des schémas de validation pour vos variables d'environnement. Vous pouvez spécifier le type de données attendu (`string`, `number`, `boolean`, etc.), ainsi que des règles supplémentaires (par exemple, vérifier si un nombre est un entier ou un double).
 
 3. **Gestion des erreurs**
 Le package inclut un système de reporting d'erreurs robuste. Si une variable d'environnement ne respecte pas les règles définies, le package génère des erreurs détaillées, facilitant le débogage.
@@ -42,7 +42,7 @@ Le package supporte les fichiers `.env`, vous permettant de charger des variable
 
 ## Gestion de l'environnement en Dart
 
-À l'image de l'environnement Javascript, le package introduit une variable d'environnement nommée `DART_ENV` qui aura le même rôle que `NODE_ENV` présent dans les applications Node.
+À l'image de l'environnement JavaScript, le package introduit une variable d'environnement nommée `DART_ENV` qui aura le même rôle que `NODE_ENV` présent dans les applications Node.
 
 Cette variable d'environnement peut être fournie via la commande de démarrage de votre application.
 
@@ -59,7 +59,7 @@ void main() {
 }
 ```
 
-Lorsque vous souhaitez utiliser une variable de l'environnement, vous devrez les passer via des paramètres de commande.
+Lorsque vous souhaitez utiliser une variable de l'environnement, vous devrez la passer via des paramètres de commande.
 
 Il vous incombe de **typer** correctement vos variables lors de leur récupération, en changeant la primitive utilisée pour accéder à votre variable.
 
@@ -229,5 +229,5 @@ La valeur de notre clé `LOG_LEVEL` n'étant pas incluse dans notre énumératio
 ```
 
 :::callout
-Ce package (https://pub.dev/packages/env_guard) est disponible sur le registre Dart Pub
+Ce package (https://pub.dev/packages/env_guard) est disponible sur le registre Dart Pub.
 :::

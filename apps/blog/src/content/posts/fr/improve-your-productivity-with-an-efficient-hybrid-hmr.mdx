@@ -3,7 +3,7 @@ title: "Améliorez votre productivité avec un HMR hybride et efficient"
 description: "Comment amener à la ligne de commande Dart la DX popularisée par Vite et Flutter. De la première implémentation par isolates parent/enfant (compile-kill-restart) à un modèle hybride bâti sur le VM service, qui préserve l'état en mémoire."
 thumbnail:
   title: "Améliorez la productivité de vos applications Dart"
-  description: Développez efficacement vos application Dart en itérant à l'infinie grâce à un HMR hybride efficient et robuste
+  description: Développez efficacement vos applications Dart en itérant à l'infini grâce à un HMR hybride efficient et robuste
   theme: default
 date: 2026-06-06
 tags: [dart, tools, hot_reload]
@@ -29,7 +29,7 @@ Les trois sont indispensables, et un bon outillage propose souvent les deux dern
 
 ## Une DX popularisée par Vite et Flutter
 
-Si l'action desauvegarder et voir instantanément, sans perdre les états actuels de l'application est devenu une attente par défaut, c'est largement grâce à deux outils venus d'écosystèmes opposés.
+Si l'action de sauvegarder et voir instantanément, sans perdre les états actuels de l'application, est devenue une attente par défaut, c'est largement grâce à deux outils venus d'écosystèmes opposés.
 
 Côté web, **ViteJS** a rendu le rechargement de modules quasiment instantané, quelle que soit la taille, le poids ou la complexité du projet. On voit ses modifications de code (React, Vue…) se refléter en temps réel, sans jamais recharger la page.
 
@@ -53,7 +53,7 @@ C'est précisément ce manque qui m'a motivé dans la création de ce projet qu'
 
 ## Le fonctionnement de ViteJS
 
-Comprendre le fonctionnement de ViteJS permet de mettre en lumière toute la suite, je me suis clairement basé sur son fonctionnement afin de conçevoir le projet.
+Comprendre le fonctionnement de ViteJS permet de mettre en lumière toute la suite, je me suis clairement basé sur son fonctionnement afin de concevoir le projet.
 
 Durant la phase de développement, contrairement à des alternatives historiques, ViteJS ne *bundle* pas l'application. 
 
@@ -72,7 +72,7 @@ flowchart TD
     counter --> utils
 ```
 
-Chaque noeud est considéré comme étant un module, chaque flèche représente un `import`. C'est précisément cette carte mentale qui rend la mise à jour ciblée possible en partant du fichier qui vient de changer puis en remontant et répercutant les changements sur les autres modules dont il dépend, ViteJS sait immédiatement qui en dépend à un instant T et ainsi des segments à ré-évaluer, le tout sans toucher au reste de l'arbre.
+Chaque nœud est considéré comme étant un module, chaque flèche représente un `import`. C'est précisément cette carte mentale qui rend la mise à jour ciblée possible en partant du fichier qui vient de changer puis en remontant et répercutant les changements sur les autres modules dont il dépend, ViteJS sait immédiatement qui en dépend à un instant T et ainsi des segments à ré-évaluer, le tout sans toucher au reste de l'arbre.
 
 Lorsqu'un fichier change, ViteJS ne reconstruit pas le bundle. Il consulte le graphe, calcule la **chaîne minimale** entre le fichier modifié et la *frontière HMR* la plus proche puis pousse une mise à jour ciblée au navigateur **via une connexion WebSocket**.
 
@@ -110,7 +110,7 @@ if (import.meta.hot) {
 }
 ```
 
-Ainsi seul le module concerné (et modules dont il dépend) est ré-exécuté, le reste de l'application continue de tourner, et **l'état est préservé**. Comme il n'y a aucune phase de rebundle, la vitesse de mise à jour reste constante, que le projet fasse dix ou dix mille fichiers.
+Ainsi seul le module concerné (et les modules dont il dépend) est ré-exécuté, le reste de l'application continue de tourner, et **l'état est préservé**. Comme il n'y a aucune phase de rebundle, la vitesse de mise à jour reste constante, que le projet fasse dix ou dix mille fichiers.
 
 Retenons deux ingrédients, car ce sont exactement ceux qu'il faudra retrouver en Dart : 
 1. un moyen de remplacer chirurgicalement une unité de code dans un système vivant
@@ -120,9 +120,9 @@ Retenons deux ingrédients, car ce sont exactement ceux qu'il faudra retrouver e
 
 ## Isolates et hot restarting
 
-Mon objectif initial était clair : retrouver cette boucle de mise à jour instantané pour n'importe quelle application Dart.
+Mon objectif initial était clair : retrouver cette boucle de mise à jour instantanée pour n'importe quelle application Dart.
 
-Le bon point de départ, en Dart pur, ce sont les [`isolates`](https://dart.dev/language/isolates). Un isolate est une unité d'exécution autonome ayant sa propre mémoire dont nous pouvons exécuter depuis un fichier compilé et communiquer avec lui par messages. L'isolate est la primitive la plus directe pour faire tourner l'application tout en gardant la main dessus.
+Le bon point de départ, en Dart pur, ce sont les [`isolates`](https://dart.dev/language/isolates). Un isolate est une unité d'exécution autonome ayant sa propre mémoire que nous pouvons exécuter depuis un fichier compilé et avec lequel nous pouvons communiquer par messages. L'isolate est la primitive la plus directe pour faire tourner l'application tout en gardant la main dessus.
 
 Ainsi en découle la première architecture, simple et robuste : un **isolate superviseur** surveille les fichiers, l'application tourne dans un **isolate enfant**. 
 
@@ -171,13 +171,13 @@ Soyons précis sur ce que cette implémentation accomplissait, parce qu'elle est
 
 Autrement dit, elle tenait déjà **la moitié la plus importante de la DX** : la boucle de redémarrage immédiat.
 
-Cette approche était le bon premier design exploité avec les primitives disponibles. Flutter lui-même propose le hot restart en geste de premier ordre, sur la touche `R`. Sa seule limite mais assumée, découlait directement du même mécanisme : puisque l'isolate enfant est remplacé à chaque fois, `main()` est rejoué et l'état en mémoire repart de zéro. 
+Cette approche était le bon premier design exploité avec les primitives disponibles. Flutter lui-même propose le hot restart en geste de premier ordre, sur la touche `R`. Sa seule limite, mais assumée, découlait directement du même mécanisme : puisque l'isolate enfant est remplacé à chaque fois, `main()` est rejoué et l'état en mémoire repart de zéro. 
 
 Le cache, la session, le compteur, la connexion ouverte : tout est reconstruit à chaque sauvegarde.
 
 C'était le point de départ qu'il fallait : une base solide sur laquelle greffer la pièce manquante, la **préservation de l'état**.
 
-L'expérience était déjà fonctionnel grâce à un fonctionnement zéro-configuration.
+L'expérience était déjà fonctionnelle grâce à un fonctionnement zéro-configuration.
 
 ```sh [Terminal]
 dart pub global activate hmr
@@ -237,17 +237,17 @@ void main() {
 }
 ```
 
-Pour les 20/80 des cas d'usage, ce procédé suffisait et permettait à un serveur que l'on souhaite juste voir redémarrer proprement à chaque sauvegarde, la promesse est respectée.
+Pour les 20/80 des cas d'usage, ce procédé suffisait et, pour un serveur que l'on souhaite juste voir redémarrer proprement à chaque sauvegarde, la promesse est respectée.
 
 ---
 
 ## Dart et vm_service
 
-Il est maintenant temps pour le projet de franchir la dernière marche de cette aventure, celle de l'état préservé au travers des redémarrage.
+Il est maintenant temps pour le projet de franchir la dernière marche de cette aventure, celle de l'état préservé au travers des redémarrages.
 
 Basiquement nous devions considérer les states persistants dans notre main, au sein de l'isolate parent, qui lui, ne meurt que lorsque le programme se termine. 
 
-Pour s'affrenchir de cette obligation, il nous fallait changer notre approche, et elle était sous mes yeux depuis le début : la **Dart VM** elle-même, pilotée via le package [`vm_service`](https://pub.dev/packages/vm_service).
+Pour s'affranchir de cette obligation, il nous fallait changer notre approche, et elle était sous mes yeux depuis le début : la **Dart VM** elle-même, pilotée via le package [`vm_service`](https://pub.dev/packages/vm_service).
 
 Toute application Dart peut être lancée avec un serveur de service activé (`--enable-vm-service`). Ce service expose, par un protocole RPC, des opérations sur la VM en cours d'exécution et notamment **`reloadSources`**. Cette opération demande à la VM de **patcher le code d'un isolate vivant** : elle recompile uniquement ce qui a changé, remplace les corps de fonctions et les définitions de classes dans l'isolate en cours, et le laisse continuer à tourner. L'isolate ne meurt pas. Son état est intact.
 
@@ -275,7 +275,7 @@ Future<ReloadOutcome> _doReload(String trigger, FsEvent? fileEvent) async {
 
 Mais préserver l'état n'est pas toujours possible ni même souhaitable. Deux situations imposent de revenir, volontairement, au hot restart hérité de la première implémentation :
 
-- **Modification de l'entrypoint** : Un hot reload recharge le *code* de `main()`, mais ne le **rejoue jamais**. Si votre initialisation change alors une route ajoutée au démarrage, une dépendance importéer dans `main()` ou encore la modification d'un contenu resterait invisible. Nous forçons donc un restart dès que le fichier modifié *est* l'entrypoint.
+- **Modification de l'entrypoint** : Un hot reload recharge le *code* de `main()`, mais ne le **rejoue jamais**. Si votre initialisation change, alors une route ajoutée au démarrage, une dépendance importée dans `main()` ou encore la modification d'un contenu resterait invisible. Nous forçons donc un restart dès que le fichier modifié *est* l'entrypoint.
 - **Erreur fatale ou changement de forme** : Si l'application a planté ou si la modification change la *forme* du programme d'une manière que la VM n'est pas en capacité de réconcilier (ajout d'un champ d'instance, modification d'une hiérarchie de classes…), `reloadSources` échoue. Plutôt que de rester dans un état incohérent, nous basculons sur un restart complet de l'application.
 
 ---
@@ -284,7 +284,7 @@ Mais préserver l'état n'est pas toujours possible ni même souhaitable. Deux s
 
 La version actuelle ne remplace donc pas le hot restart par le hot reload : elle **combine les deux approches** sous un modèle hybride. 
 
-Le hot reload devient le chemin par défaut; le hot restart de la première implémentation devient le filet de sécurité, déclenché automatiquement quand le rechargement à chaud ne s'applique pas. C'est le compromis exact proposé par Flutter : hot reload dès que possible c'est possible, puis hot restart s'il le faut, sans que l'utilisateur ait à choisir.
+Le hot reload devient le chemin par défaut ; le hot restart de la première implémentation devient le filet de sécurité, déclenché automatiquement quand le rechargement à chaud ne s'applique pas. C'est le compromis exact proposé par Flutter : hot reload dès que c'est possible, puis hot restart s'il le faut, sans que l'utilisateur ait à choisir.
 
 ::::step-group
   :::step{title="Un fichier change"}
@@ -356,7 +356,7 @@ void main(List<String> args) {
   // l'occasion de ré-enregistrer des handlers, d'invalider un cache…
   Hmr.instance.onReload((_) => print('Hot reload — état préservé'));
 
-  // Restart complet : nous repartons de zéro, puis ré-amorçons le nécéssaire
+  // Restart complet : nous repartons de zéro, puis ré-amorçons le nécessaire
   Hmr.instance.onRestart((_) => print('Hot restart — ré-amorçage'));
 
   // Le fichier a été modifié : nous pouvons ré-appliquer les changements
@@ -372,7 +372,7 @@ L'API `runtime` est un **no-op** en dehors du superviseur (détecté via une var
 
 ### Composer son propre runner
 
-Quand l'implémentation par défaut ne suffit pas, ou que vous voulez un comportement sur-mesure, la bibliothèque expose toutes ses briques pour **composer votre propre runner** :
+Quand l'implémentation par défaut ne suffit pas, ou que vous voulez un comportement sur mesure, la bibliothèque expose toutes ses briques pour **composer votre propre runner** :
 
 ```dart [custom_hmr.dart — extrait]
 Future<void> main(List<String> args) async {
@@ -419,7 +419,7 @@ Chaque composante de cet exemple est une brique indépendante et remplaçable, c
 Le même socle est utilisé par les trois usages d'un seul tenant : 
 - `hmr` en zéro-configuration
 - l'API runtime pour réagir aux événements
-- le runner sur-mesure quand on veut tout contrôler
+- le runner sur mesure quand on veut tout contrôler
 
 Rien n'est caché derrière le binaire : ce que fait `hmr` par défaut, vous pouvez le recomposer pièce par pièce.
 
@@ -431,9 +431,9 @@ Au-delà du mécanisme, ce qui compte vraiment est l'implication pour le dévelo
 
 La première implémentation avait déjà réglé le plus visible, la boucle de redémarrage immédiat, sans relance manuelle. Le gain propre à la version hybride se joue ailleurs, sur un poste de coût plus discret mais souvent plus cher, celui de **remonter jusqu'à l'état où l'on travaillait.**
 
-Prenez une application réellement *statefull* : un serveur avec des sessions ouvertes, un worker au milieu d'une file, un CLI interactif à plusieurs étapes. Quand l'état repart de zéro à chaque sauvegarde, nous devons le reconstruire à la main avant même de voir l'effet de notre modification, se reconnecter, re-naviguer jusqu'à la bonne requête, re-remplir le formulaire, réchauffer le cache, rétablir la connexion. Sur ce type d'application, atteindre l'état où le bug se manifeste est souvent **plus long que d'écrire le correctif lui-même.**
+Prenez une application réellement *stateful* : un serveur avec des sessions ouvertes, un worker au milieu d'une file, un CLI interactif à plusieurs étapes. Quand l'état repart de zéro à chaque sauvegarde, nous devons le reconstruire à la main avant même de voir l'effet de notre modification, se reconnecter, re-naviguer jusqu'à la bonne requête, re-remplir le formulaire, réchauffer le cache, rétablir la connexion. Sur ce type d'application, atteindre l'état où le bug se manifeste est souvent **plus long que d'écrire le correctif lui-même.**
 
-C'est exactement ce coût que le hot reload supprime. L'état reste en place; nous itèrons sur le correctif sans repayer la mise en situation à chaque essai. Le bénéfice n'est pas tant « c'est plus rapide » car la première version l'était déjà mais plutôt que « je ne perds plus le fil ».
+C'est exactement ce coût que le hot reload supprime. L'état reste en place; nous itérons sur le correctif sans repayer la mise en situation à chaque essai. Le bénéfice n'est pas tant « c'est plus rapide », car la première version l'était déjà, mais plutôt que « je ne perds plus le fil ».
 
 :::callout{variant="info"}
 Le vrai gain n'est plus seulement la seconde gagnée par sauvegarde à chaque itération mais l'enchaînement ininterrompu.
@@ -442,7 +442,7 @@ Aucune rupture d'attention, aucune remise en situation mentale, plus de « où e
 
 Pour une équipe, l'effet se cumule sur trois plans :
 
-- **Moins de friction, donc plus d'expérimentation** : lorsque essayer une idée ne coûte presque rien, nous en essaie davantage, ainsi le code n'en sort que meilleur.
+- **Moins de friction, donc plus d'expérimentation** : lorsque essayer une idée ne coûte presque rien, nous en essayons davantage, ainsi le code n'en sort que meilleur.
 - **Le flow préservé** : rester « dans la zone » est ce qui distingue une heure productive d'une heure hachée. Réduire les interruptions, c'est protéger la ressource la plus rare d'un développeur : son attention continue.
 - **La DX qu'on attend désormais par défaut** : les développeurs arrivent avec les réflexes de Vite et de Flutter. Offrir la même immédiateté au Dart en ligne de commande réduit la marche à l'entrée et rend l'outil naturel à adopter.
 
@@ -465,4 +465,4 @@ Au bout du compte, tout ce chemin tient en quelques gains très concrets :
 
 La première implémentation a posé la fondation : une boucle de feedback instantané, fiable, sans configuration. La version actuelle a ajouté la pièce qui manquait, la préservation de l'état, sans rien renier de ce qui marchait déjà.
 
-L'ancien mode de fonctionnement unique est simplement devenu le filet de sécurité. HMR permet maintenant ce que Vite et Flutter font prposent de mieux, la possibilité d'itérer à l'infinie.
+L'ancien mode de fonctionnement unique est simplement devenu le filet de sécurité. HMR permet maintenant ce que Vite et Flutter proposent de mieux, la possibilité d'itérer à l'infini.

@@ -11,7 +11,7 @@ status: draft
 author: leadcode_dev
 ---
 
-En tant que bon développeut ayant appris le web sur son aspect frontend, nous avons généreusement utilisé des librairies telles que React, Vue, Angular ou encore le petit dernier Svelte.
+En tant que bons développeurs ayant appris le web sur son aspect frontend, nous avons généreusement utilisé des librairies telles que React, Vue, Angular ou encore le petit dernier Svelte.
 
 Prenons un exemple bateau, le fameux `counter` utilisé en démonstration dans une nouvelle application React ou Flutter.
 
@@ -34,39 +34,39 @@ function Counter() {
 
 ## La boîte noire
 
-Nous avons pris l'habitude qu'en écrivant un simple `count++`, l'écran change instantanément, cependant entre les deux, il se passe quelque chose que la plupart d'entre nous décrivons avec des mots empruntés à la documentation, sans avoir jamais regardé le mécanisme.
+Nous avons pris l'habitude qu'en écrivant un simple `count++`, l'écran change instantanément, cependant entre les deux, il se passe quelque chose que la plupart d'entre nous décrivent avec des mots empruntés à la documentation, sans avoir jamais regardé le mécanisme.
 
 Cette série consiste à décomposer, démystifier puis construire notre propre moteur UI réactif, en Rust, en partant d'une page blanche.
 Une librairie qui ne sera pas un simple jouet qui se contentera d'afficher « Hello world » mais plutôt un véritable moteur robuste et agnostique, avec de l'état persistant, des dépendances suivies automatiquement, des mises à jour ciblées et de la composition de composants.
 
-Afin de diriger cette série d'article, nous imposerons une contrainte extrêmement importante
+Afin de diriger cette série d'articles, nous imposerons une contrainte extrêmement importante :
 
 > Un même composant doit pouvoir être rendu autant dans un navigateur que dans un terminal ou le moteur graphique de Flutter, le tout sans aucune modification du code.
 
-Cette contrainte n'est pas là uniquement pour la démonstration mais pour plusieurs raisons telles que le fait de rendre les erreurs de conception visibles immédiatement et non dépendente de la plateforme sur laquelle l'engine sera utilisé. 
+Cette contrainte n'est pas là uniquement pour la démonstration mais pour plusieurs raisons telles que le fait de rendre les erreurs de conception visibles immédiatement et non dépendantes de la plateforme sur laquelle l'engine sera utilisé. 
 
-Un moteur qui ne vise que le navigateur peut tricher en permanenc, il lui suffit qu'un composant manipule discrètement un nœud, qu'un style suppose des pixels, qu'une abstraction fuie un peu, et rien ne casse jamais. Le support du terminal ne pardonne aucune de ces fuites, parce qu'il n'a ni nœuds, ni pixels, ni cascade.
+Un moteur qui ne vise que le navigateur peut tricher en permanence, il lui suffit qu'un composant manipule discrètement un nœud, qu'un style suppose des pixels, qu'une abstraction fuie un peu, et rien ne casse jamais. Le support du terminal ne pardonne aucune de ces fuites, parce qu'il n'a ni nœuds, ni pixels, ni cascade.
 
-La seconde cible est la ca  pacité de test de l'architecture.
+La seconde cible est la capacité de test de l'architecture.
 
 Ce premier article pose les bases du projet en répondant à trois questions dont dépendra tout le reste :
 1. Que fait réellement un composant quand il « rend » ?
 2. Où vit l'état, puisque la fonction se termine ?
 3. Et comment le framework décide-t-il quoi redessiner ?
 
-**Prérequis** : suivre cette série d'article suppose de savoir lire du JSX et du Dart pour les comparaisons décrites dans celui-ci. Pour la suite il sera indispensable de connaitre les fondamentaux du langage Rust.
+**Prérequis** : suivre cette série d'articles suppose de savoir lire du JSX et du Dart pour les comparaisons décrites dans celui-ci. Pour la suite il sera indispensable de connaitre les fondamentaux du langage Rust.
 
 ---
 
 ## Que gère une librairie frontend
 
-Dans cette article nous opposerons les philosophies suivies par React et Flutter tout en instaurant le fonctionnement des signaux adoptés par VueJS ainsi que SolidJS.
+Dans cet article nous opposerons les philosophies suivies par React et Flutter tout en instaurant le fonctionnement des signaux adoptés par VueJS ainsi que SolidJS.
 
 React et Flutter viennent de mondes différents. Sur les trois points qui nous intéressent, ils suivent exactement les mêmes grands principes.
 
 ### Un composant ne dessine rien, il décrit
 
-C'est l'idée fondatrice, et elle se trouve-être contre-intuitive lorsque nous avons appris à manipuler directe le DOM du navigateur.
+C'est l'idée fondatrice, et elle se trouve être contre-intuitive lorsque nous avons appris à manipuler directement le DOM du navigateur.
 
 ```jsx
 function Badge({ label }) {
@@ -75,7 +75,7 @@ function Badge({ label }) {
 ```
 
 Dans cet exemple, cette balise `<span>` n'est pas un élément HTML malgré sa ressemblance et son nom.
-La syntaxe JSX est transformée en un appel de fonction qui retourne un objet JavaScript ordinaire, dont la forme est à peu près celle-ci
+La syntaxe JSX est transformée en un appel de fonction qui retourne un objet JavaScript ordinaire, dont la forme est à peu près celle-ci :
 
 ```js
 {
@@ -88,7 +88,7 @@ En l'état, aucun nœud n'a été créé dans le DOM, rien n'a modifié la page 
 
 Le framework Flutter décrit la même chose mais avec un vocabulaire plus explicite.
 
-Nous créons une classe avec un enseble de propriétés attendues lors de l'instanciation puis la méthode `build` renvoie une structure de donnée décrite, il ne rend rien de lui-même.
+Nous créons une classe avec un ensemble de propriétés attendues lors de l'instanciation puis la méthode `build` renvoie une structure de données décrite, il ne rend rien de lui-même.
 
 ```dart
 class Badge extends StatelessWidget {
@@ -109,13 +109,13 @@ class Badge extends StatelessWidget {
 
 Ce `Container` n'est pas une zone dessinée à l'écran. C'est un objet de configuration immuable, d'où le `const` : [la documentation d'architecture de Flutter](https://docs.flutter.dev/resources/architectural-overview) insiste sur le fait que les widgets sont des **descriptions** bon marché, créées et jetées en permanence.
 
-La conséquence est simple et impactante **entre le composant décrit et sa représentation sur l'écran, il existe déjà une couche de données inertes.** Elle est présente dans tous les librairies et frameworks que nous utilisons au quotidien pour concevoir nos fameuses applications dites "réactives".
+La conséquence est simple et impactante : **entre le composant décrit et sa représentation sur l'écran, il existe déjà une couche de données inertes.** Elle est présente dans toutes les librairies et frameworks que nous utilisons au quotidien pour concevoir nos fameuses applications dites "réactives".
 
 Nous pouvons considérer cette couche intermédiaire entre la description et l'affichage comme étant une frontière.
 
-### Où vit l'état si la description est jetée
+### Où vit l'état si la description est jetée ?
 
-Maintenant que nous avons abordé le rôle des components que nous écrivons par le biais de JSX ou de classes Dart, une deuxième question se pose rapidement
+Maintenant que nous avons abordé le rôle des components que nous écrivons par le biais de JSX ou de classes Dart, une deuxième question se pose rapidement :
 
 > Si un composant est une description, où vivent les états de nos composants au sein de notre application ?
 
@@ -138,15 +138,15 @@ function Counter() {
 }
 ```
 
-Lorsque cette fonction se termine et renvoie le descriptif JSX, les variables locales (ici notre `useState`) meurent avec elle. Elle sera rappelée entièrement au prochain rendu. Ainsi une question simple se pose 
+Lorsque cette fonction se termine et renvoie le descriptif JSX, les variables locales (ici notre `useState`) meurent avec elle. Elle sera rappelée entièrement au prochain rendu. Ainsi une question simple se pose :
 
-> Comment `count` peut-il valloir `1` au second appel, alors que sa déclaration dit littéralement `useState(0)` ?
+> Comment `count` peut-il valoir `1` au second appel, alors que sa déclaration dit littéralement `useState(0)` ?
 
 La réponse est simple mais plus profonde à comprendre : contrairement à ce que l'on pourrait penser, le state de notre variable `count` n'a jamais été stocké dans la fonction.
 
 Il est en réalité stocké dans une structure interne, parallèle à celle que nous écrivons et qui a pour rôle d'associer **une position dans l'arbre** à de la mémoire. La documentation de React le formule autrement en expliquant que [l'état est préservé tant que le composant reste à la même position](https://react.dev/learn/preserving-and-resetting-state), mais cela revient à dire la même chose observée sous un angle différent.
 
-C'est également ce fonctionnement qui explique la règle des hooks instaurées par React, qui cessent d'être arbitraires une fois que nous prenons conscience de son fonctionnement une fois sous le capot.
+C'est également ce fonctionnement qui explique les règles des hooks instaurées par React, qui cessent d'être arbitraires une fois que nous prenons conscience de son fonctionnement une fois sous le capot.
 
 ```jsx
 function Panel({ isOpen }) {
@@ -165,7 +165,7 @@ Ce code est complètement invalide, et non discutable. Les [règles des hooks](h
 
 Un hook conditionnel décale tous les suivants, et React n'a aucun moyen de s'en apercevoir autrement qu'en constatant, au rendu suivant, que le nombre de hooks a changé.
 
-Flutter rend cette séparation visible dans le typage ainsi que dans sa construction, ce qui en fait le meilleur support pédagogique des deux
+Flutter rend cette séparation visible dans le typage ainsi que dans sa construction, ce qui en fait le meilleur support pédagogique des deux :
 
 ```dart [Counter.dart]
 class Counter extends StatefulWidget {
@@ -188,10 +188,10 @@ class _CounterState extends State<Counter> {
 }
 ```
 
-Cette séparation en deux classes pour un composant est plus lourd à écrire mais également plus explicite et n'a rien d'arbitraire. Le composant `Counter` est la description, immuable, recréée à chaque rendu du parent. `_CounterState` est une mémoire, et elle survit au travers des multiples re-render. Entre les deux, Flutter maintient un arbre d'[`Element`](https://api.flutter.dev/flutter/widgets/Element-class.html), persistant, qui représente l'instanciation d'un widget à un endroit donné et qui tient l'objet `State`.
+Cette séparation en deux classes pour un composant est plus lourde à écrire mais également plus explicite et n'a rien d'arbitraire. Le composant `Counter` est la description, immuable, recréée à chaque rendu du parent. `_CounterState` est une mémoire, et elle survit au travers des multiples re-renders. Entre les deux, Flutter maintient un arbre d'[`Element`](https://api.flutter.dev/flutter/widgets/Element-class.html), persistant, qui représente l'instanciation d'un widget à un endroit donné et qui tient l'objet `State`.
 
-Nous pouvons ainsi en déterminer une formule simple
-> Un framework est une machine à faire correspondre des descriptions éphémères à de la mémoire persistante, l'ensemble identifiée par position.
+Nous pouvons ainsi en déterminer une formule simple :
+> Un framework est une machine à faire correspondre des descriptions éphémères à de la mémoire persistante, l'ensemble identifié par position.
 
 ### Le traducteur vers le monde réel est déjà interchangeable
 
@@ -209,11 +209,11 @@ createRoot(app).render(<App />)
 
 Le point remarquable de ces quatre lignes n'est pas ce qu'elles contiennent mais plutôt ce qu'elles ne contiennent pas. 
 
-Le composant `App` représentant le point d'entré de notre application ainsi que tous ses descendants ignorent l'existence du DOM de votre navigateur. Le seul fichier qui nomme explicitement `document`, c'est le point d'entrée. Remplacez `react-dom` par un autre renderer et les composants ne bougent pas : c'est ce qui rend React Native possible.
+Le composant `App` représentant le point d'entrée de notre application ainsi que tous ses descendants ignorent l'existence du DOM de votre navigateur. Le seul fichier qui nomme explicitement `document`, c'est le point d'entrée. Remplacez `react-dom` par un autre renderer et les composants ne bougent pas : c'est ce qui rend React Native possible.
 
-A l'inverse, Flutter descend d'un cran plus bas grâce à un troisième arbre, celui des `RenderObject`, qui prend en charge le layout et la peinture, en dessous des widgets et des éléments.
+À l'inverse, Flutter descend d'un cran plus bas grâce à un troisième arbre, celui des `RenderObject`, qui prend en charge le layout et la peinture, en dessous des widgets et des éléments.
 
-Cette pièce est donc déjà remplaçable dans les frameworks existants mais se trouve-être simplement très rarement remplacée.
+Cette pièce est donc déjà remplaçable dans les frameworks existants mais se trouve être simplement très rarement remplacée.
 
 ---
 
@@ -225,7 +225,7 @@ Ce que nous venons d'observer donne directement l'architecture du framework, ave
 flowchart TD
     L1["<b>1. Memory &amp; Context</b><br/>(State · Scope · Signal)<br/><i>Arbre d'Element et mémoire</i>"]
     L2["<b>2. Abstract Syntax Tree</b><br/>(Primitive)<br/><i>Une description inerte de nos composants</i>"]
-    L3["<b>3. Engine & Display</b><br/>(Backend)<br/><i>Plateforme choisi à la compilation</i>"]
+    L3["<b>3. Engine & Display</b><br/>(Backend)<br/><i>Plateforme choisie à la compilation</i>"]
 
     L1 -- produit --> L2
     L2 -- consommée par --> L3
@@ -240,9 +240,9 @@ Attribue à chaque instance de composant un identifiant stable, le `ComponentId`
 Un composant y accède via un objet de contexte, le `Scope`, qui lui est passé pendant son exécution. Ce `Scope` ne contient rien de la plateforme : ni handle DOM, ni descripteur de terminal, ni contexte de dessin. Un composant qui le reçoit ne peut structurellement pas savoir où il tourne.
 
 ### Descriptions
-Cette couche représente notre équivalent du JSX compilé ou du widget Flutter sous la forme d'un arbre de descripteurs que nous appelerons des `Primitive`, composé de conteneurs, de texte, de styles et de gestionnaires d'événements. De la donnée pure.
+Cette couche représente notre équivalent du JSX compilé ou du widget Flutter sous la forme d'un arbre de descripteurs que nous appellerons des `Primitive`, composé de conteneurs, de texte, de styles et de gestionnaires d'événements. De la donnée pure.
 
-Une nuance importante par rapport aux deux frameworks étudiés, cet arbre contient un type de nœud supplémentaire, l'**ancrage**. Quand un composant en contient un autre, l'arbre du parent ne contient pas le rendu de l'enfant, il contient un trou portant le `ComponentId` de cet enfant. Nous verrons par la suite ce détail permettant la mise à jour ciblée possible.
+Une nuance importante par rapport aux deux frameworks étudiés, cet arbre contient un type de nœud supplémentaire, l'**ancrage**. Quand un composant en contient un autre, l'arbre du parent ne contient pas le rendu de l'enfant, il contient un trou portant le `ComponentId` de cet enfant. Nous verrons par la suite ce détail rendant la mise à jour ciblée possible.
 
 Le vocabulaire de style de cette couche ne peut contenir que ce que les N plateformes supportées sont capables d'honorer : un axe, un espacement, une couleur, une graisse. Un espacement y est un cran sur une échelle abstraite, pas une distance en pixels, et c'est le backend qui décidera de le traduire en `rem` ou en nombre de colonnes.
 
@@ -257,30 +257,30 @@ Un backend web les implémente en manipulant des nœuds réels, un backend termi
 
 ---
 
-## Painting, doit-on comparer ou connaitre
+## Painting, doit-on comparer ou connaitre ?
 
 Reste la question centrale. L'état a changé, que faut-il refaire ?
 
 ### Comparer et appliquer
-A ce jour, la réponse apportée par React est celle de **recalculer**, puis **comparer** les différences.
+À ce jour, la réponse apportée par React est celle de **recalculer**, puis **comparer** les différences.
 
-React réexécute la fonction du composant, obtient un nouvel arbre de descripteurs, le compare au précédent et n'applique au DOM que les opérations nécessaires. La documentation décrit ce cycle sous le nom de [render and commit](https://react.dev/learn/render-and-commit), et deux de ses propriétés nous intéressent
+React réexécute la fonction du composant, obtient un nouvel arbre de descripteurs, le compare au précédent et n'applique au DOM que les opérations nécessaires. La documentation décrit ce cycle sous le nom de [render and commit](https://react.dev/learn/render-and-commit), et deux de ses propriétés nous intéressent :
 
 1. Le rendu est récursif : un composant qui se réexécute entraîne ses descendants, sauf dans le cas d'une [mémorisation explicite](https://react.dev/reference/react/memo)
 2. Le DOM n'est touché que là où il existe une différence entre deux rendus.
 
-Le modèle mental est d'une simplicité redoutable et c'est ce qui en fait sa principale force
+Le modèle mental est d'une simplicité redoutable et c'est ce qui en fait sa principale force :
 > L'interface est une fonction de l'état, le framework se débrouille avec le reste.
 
 ### Savoir à l'avance
 
 Une autre philosophie consiste à observer **quelles valeurs réactives** sont lues durant la phase d'exécution du composant.
 
-Ce que le moteur en retient n'est plus un arbre plus ou moins volumineux dont il est nécéssaire de comparer plus tard mais uniquement une simple liste d'abonnements. 
+Ce que le moteur en retient n'est plus un arbre plus ou moins volumineux qu'il est nécessaire de comparer plus tard mais uniquement une simple liste d'abonnements. 
 
-La chaine pour une valeur est simple
+La chaine pour une valeur est simple :
 - Le counter a une valeur N qui est lue par des composants X ou Y
-- Loesqu'elle change, il n'y a rien à calculer, il suffit de consulter la liste.
+- Lorsqu'elle change, il n'y a rien à calculer, il suffit de consulter la liste.
 
 Le contraste est visible dans le code. Voici le compteur React vu plus haut, puis son équivalent en signaux :
 
@@ -304,7 +304,7 @@ function Counter() {
 }
 ```
 
-La différence tient dans les parenthèses. `count()` est un appel de fonction, donc une lecture observable, et [c'est ce que SolidJS met en avant](https://docs.solidjs.com/concepts/intro-to-reactivity)
+La différence tient dans les parenthèses. `count()` est un appel de fonction, donc une lecture observable, et [c'est ce que SolidJS met en avant](https://docs.solidjs.com/concepts/intro-to-reactivity) :
 > Le corps du composant ne s'exécute qu'une fois, et seul le fragment qui a lu la valeur se rejoue.
 
 Pour la suite de notre série d'articles nous opterons pour le modèle des signaux pour deux raisons :
@@ -320,7 +320,7 @@ Pour la suite de notre série d'articles nous opterons pour le modèle des signa
 ::::
 
 
-Il y a une troisième raison qui se trouve-être plus personnelle, pour une série dont le but est de comprendre, le modèle par signaux est le plus lisible. Il n'y a pas d'algorithme de diff dans lequel cacher la logique, chaque lien de dépendance apparaît explicitement dans le code du moteur.
+Il y a une troisième raison qui se trouve être plus personnelle, pour une série dont le but est de comprendre, le modèle par signaux est le plus lisible. Il n'y a pas d'algorithme de diff dans lequel cacher la logique, chaque lien de dépendance apparaît explicitement dans le code du moteur.
 
 :::callout{variant="info"}
 Ce n'est aucunement un jugement de valeur de ma part. Le Virtual DOM conserve un avantage que nous allons perdre : avec lui, le développeur n'a aucune règle à respecter sur l'endroit où il lit son état. Le modèle par signaux, lui, en impose une, et nous verrons laquelle.
@@ -346,7 +346,7 @@ Le composant `Page` ne se réexécute pas, `Sidebar` non plus et le backend n'a 
 
 C'est là que les trois couches se rejoignent. L'identité provient de la couche 1, le trou vient de la couche 2, et la couche 3 n'a qu'à savoir remplir un trou dont nous lui donnons le nom.
 
-Cette mécanique a une conséquence que je trouve élégante, et qui simplifie drastiquement l'API du framework. Certains frameworks distinguent explicitement les composants qui se mettent à jour de ceux qui sont rendus une seule fois, nous pouvons d'ailleurs citer [GPUI](https://gpui.rs) qui introduit une mécanique `Render` (composant a état) et `RenderOnce` (composant relevant uniquement de l'UI).
+Cette mécanique a une conséquence que je trouve élégante, et qui simplifie drastiquement l'API du framework. Certains frameworks distinguent explicitement les composants qui se mettent à jour de ceux qui sont rendus une seule fois, nous pouvons d'ailleurs citer [GPUI](https://gpui.rs) qui introduit une mécanique `Render` (composant à état) et `RenderOnce` (composant relevant uniquement de l'UI).
 
 Dans notre cas, la distinction devient inutile : **un composant qui n'a lu aucune valeur réactive n'apparaît dans la liste d'abonnés d'aucun signal, donc il ne pourra jamais être marqué comme devant se réexécuter**. 
 
@@ -360,7 +360,7 @@ Une dernière remarque avant de refermer cet article, parce qu'elle explique une
 
 Tout ce que nous venons de décrire suppose un graphe : des valeurs qui connaissent leurs lecteurs, des lecteurs qui référencent leurs valeurs.
 
-En JavaScript, cette typilogie de structure s'écrit naturellement sans y penser, le garbage collector s'occupe du reste, cependant en Rust nos observations relèvent du partage mutable avec des cycles, et le borrow checker le refuse à juste titre puisque rien ne garantit qu'un lecteur soit encore vivant au moment où nous voulons le réveiller.
+En JavaScript, cette typologie de structure s'écrit naturellement sans y penser, le garbage collector s'occupe du reste, cependant en Rust nos observations relèvent du partage mutable avec des cycles, et le borrow checker le refuse à juste titre puisque rien ne garantit qu'un lecteur soit encore vivant au moment où nous voulons le réveiller.
 
 Deux approches existent :
 1. Stocker toutes les valeurs réactives dans une arène centrale et ne manipuler que des indices typés, ce qui rend les handles très légers à copier mais oblige à nettoyer la mémoire à la main.
